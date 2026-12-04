@@ -59,13 +59,13 @@ module load apptainer matlab
 ## 2. Get the pipeline and the image
 
 The skill holds instructions only; the scripts are the public `SBCI_Pipeline_Py3`
-repository at the release the skill names (`20261204b`, commit `8a57ac6`). Clone it on a
+repository at the release the skill names (`20261204b`, commit `7aa8c5c`). Clone it on a
 machine with internet access (on Longleaf, the login node):
 
 ```bash
 git clone https://github.com/sbci-brain/SBCI_Pipeline_Py3.git ~/.cyberbench/SBCI_Pipeline_Py3-20261204b
 cd ~/.cyberbench/SBCI_Pipeline_Py3-20261204b
-git checkout --detach 8a57ac6760dbf4f77b06d7d6840b8013eab80021
+git checkout --detach 7aa8c5cdff5a611d39db80207e22f25026f2da9c
 python3 -m unittest discover -s tests
 ```
 
@@ -123,7 +123,8 @@ Notes that save time:
   subject needed). The job script uses `preprocess` and calls the entry point once per stage.
 - A rerun on the same output folder skips stages whose outputs already exist and validate.
   If a setting such a stage used has changed, it stops at start-up with `stale_stage`
-  instead: the new settings need a new output folder (SKILL.md, ground rule 5).
+  instead: the new settings need a new output folder, or `workflow.restart_from` once the
+  user agrees (SKILL.md, ground rule 5).
 
 Start from `datasets/sbci_local.example.json` rather than retyping this.
 

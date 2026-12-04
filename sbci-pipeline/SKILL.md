@@ -27,17 +27,26 @@ prerequisite.
    script refuses an input or output folder under them.
 5. **Never change a correction setting in an output folder that has been used.**
    `distortion_corrected_input`, `bold_topup_fieldmaps` and a profile with another
-   `INPUT_ROUTE` need a new output folder: a stage that has finished is never redone, so
-   raw data first declared corrected would go on without Synb0, topup and eddy. Any other
-   setting may be changed in place only while the stage that reads it has not finished, as
-   when a stage blocks and names the setting. If unsure, use a new folder and tell the user
-   why. The pinned release stops at start-up with a `stale_stage` issue that names the stage
-   and the setting, with its old and new value. Tell the user what it names, and let the
-   user choose: a new output folder for the new settings, or the old value back if that
-   was the right one. Never choose for them. In an output folder whose stages finished
-   under an earlier release it can compare only the correction settings, so the rule still
-   matters there. Never delete or edit files under `files/preprocessing_work/state/` to get
-   past it.
+   `INPUT_ROUTE` need a new output folder or `workflow.restart_from`: a stage that has
+   finished is never redone, so raw data first declared corrected would go on without
+   Synb0, topup and eddy. Any other setting may be changed in place only while the stage
+   that reads it has not finished, as when a stage blocks and names the setting. If unsure,
+   use a new folder and tell the user why. The pinned release stops at start-up with a
+   `stale_stage` issue that names the stage and the setting, with its old and new value;
+   the `--inspect` preflight shows it too. Tell the user what it names, and let the user
+   choose:
+   - a new output folder for the new settings;
+   - `workflow.restart_from` set to the stage it names (or an earlier one): the run sets
+     that stage's results and every later stage's aside in `files/restart-<time>/`, the
+     SBCI results with them, and runs them again here. Run the preflight first and show
+     the user what it would set aside. If it refuses (`restart_from`), say what it names.
+     It acts only on such a stop, so it may stay in the settings;
+   - or the old value back, if that was the right one.
+
+   Never choose for them, and never set `restart_from` without their yes. In an output
+   folder whose stages finished under an earlier release it can compare only the
+   correction settings, so the rule still matters there. Never delete or edit files under
+   `files/preprocessing_work/state/` or `files/restart-*/` to get past it.
 
 ## Outside Wanda
 
@@ -295,8 +304,8 @@ The preflight blocks a profile that doesn't fit: its `INPUT_ROUTE` must match
 subject's TR. Fix that by choosing the right profile or settings, not by editing the profile.
 The route is compared even after the correction stages have finished. A correction setting,
 or a profile setting a finished stage used (such as `FODF_BVALS`, `SH_ORDER` or `FMRI_TR`),
-that changed in the same output folder stops the run at start-up with `stale_stage`
-(ground rule 5).
+that changed in the same output folder stops the run at start-up with `stale_stage`,
+also when preprocessing had finished (ground rule 5).
 
 For ABCD and HCP Aging / Development, ask one plain question: should the results be
 comparable with the lab's existing SBCI database for that dataset? If yes, use the
@@ -325,7 +334,7 @@ computer (Linux, or Windows through WSL). The scripts are not in this
 skill: they are the public `SBCI_Pipeline_Py3` repository, at the release this skill was
 tested with.
 
-**Pipeline release: SBCI_Pipeline_Py3 `20261204b` (commit `8a57ac6`).**
+**Pipeline release: SBCI_Pipeline_Py3 `20261204b` (commit `7aa8c5c`).**
 
 In the commands below `<pipeline>` is its folder on the machine that runs them, as an absolute
 path: `~/.cyberbench/SBCI_Pipeline_Py3-20261204b`. If `ls <pipeline>/workflow/submit.sh` fails, set it up once on that
@@ -333,8 +342,8 @@ machine (on Longleaf, from the login node):
 
 ```bash
 git clone https://github.com/sbci-brain/SBCI_Pipeline_Py3.git ~/.cyberbench/SBCI_Pipeline_Py3-20261204b
-git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261204b checkout --detach 8a57ac6760dbf4f77b06d7d6840b8013eab80021
-git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261204b rev-parse HEAD    # must start with 8a57ac6
+git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261204b checkout --detach 7aa8c5cdff5a611d39db80207e22f25026f2da9c
+git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261204b rev-parse HEAD    # must start with 7aa8c5c
 ```
 
 Never pull, update or edit that folder; a newer pipeline release comes with a newer version

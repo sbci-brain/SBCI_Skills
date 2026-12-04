@@ -41,7 +41,15 @@ environment. So each marker also records the stage's correction route
 (`settings`), and at start-up these are compared with the current settings for
 every finished stage: a difference stops the run with a `stale_stage` issue
 (SKILL.md, ground rule 5). Markers written before release 20261204b have no
-`settings`; for them only the route is compared.
+`settings`; for them only the route is compared. The job script plans a used folder again
+before its first call, so the check also runs when preprocessing had finished, and the
+`--inspect` preflight reads the folder's markers (`--state-from`).
+
+Each marker also records the work tree as the stage left it (`workTree`).
+`workflow.restart_from` uses it to set aside what the stage it names and every later stage
+wrote, in `files/restart-<time>/` with a `restart.json`, moving the markers last. It
+refuses when a later stage changed a file an earlier one left, or when the stages ran under
+an earlier release, unless it restarts from the first stage that ran.
 
 Raw DWI correction derives phase encoding and readout time from the subject's
 BIDS JSON, uses the image's Synb0-DISCO and the selected FreeSurfer license, then

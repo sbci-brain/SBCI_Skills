@@ -59,13 +59,13 @@ module load apptainer matlab
 ## 2. Get the pipeline and the image
 
 The skill holds instructions only; the scripts are the public `SBCI_Pipeline_Py3`
-repository at the release the skill names (`20261123`, commit `85d1765`). Clone it on a
+repository at the release the skill names (`20261204`, commit `3cddec6`). Clone it on a
 machine with internet access (on Longleaf, the login node):
 
 ```bash
-git clone https://github.com/sbci-brain/SBCI_Pipeline_Py3.git ~/.cyberbench/SBCI_Pipeline_Py3-20261123
-cd ~/.cyberbench/SBCI_Pipeline_Py3-20261123
-git checkout --detach 85d1765447c2a9f3200b0752142c8b4e47173d50
+git clone https://github.com/sbci-brain/SBCI_Pipeline_Py3.git ~/.cyberbench/SBCI_Pipeline_Py3-20261204
+cd ~/.cyberbench/SBCI_Pipeline_Py3-20261204
+git checkout --detach 3cddec600383024f982866d417dab6413921ae8b
 python3 -m unittest discover -s tests
 ```
 
@@ -138,7 +138,7 @@ stages the planner judges complete plus the pre-flight result.
 **Equivalently, on the command line** (on Longleaf, the login node):
 
 ```bash
-bash -l ~/.cyberbench/SBCI_Pipeline_Py3-20261123/workflow/run_subject.sbatch --inspect /path/to/input /path/to/output
+bash -l ~/.cyberbench/SBCI_Pipeline_Py3-20261204/workflow/run_subject.sbatch --inspect /path/to/input /path/to/output
 ```
 
 It runs inside the image and prints `readyToRun`, each stage's state and missing commands,
@@ -180,8 +180,8 @@ Submit the whole subject as one job. It runs every stage inside the image, one
 `run_pipeline.py` call per stage:
 
 ```bash
-bash ~/.cyberbench/SBCI_Pipeline_Py3-20261123/workflow/submit.sh --output=/path/to/output/slurm-%j.out \
-  ~/.cyberbench/SBCI_Pipeline_Py3-20261123/workflow/run_subject.sbatch /path/to/input /path/to/output
+bash ~/.cyberbench/SBCI_Pipeline_Py3-20261204/workflow/submit.sh --output=/path/to/output/slurm-%j.out \
+  ~/.cyberbench/SBCI_Pipeline_Py3-20261204/workflow/run_subject.sbatch /path/to/input /path/to/output
 ```
 
 Use `submit.sh`, not `sbatch` directly: Slurm runs a copy of the script from its spool
@@ -290,8 +290,8 @@ HCP Young Adult — `datasets/hcp-ya/profile.conf`. ABCD and HCP Aging/Developme
 `profile.historical.conf` beside it that reproduces the lab's existing database for that
 dataset (single-shell fODF fit across the shells it used, `FODF_MODEL=ssst`) — choose it
 when new results must be pooled with that database. The ABCD and HCP profiles go with
-`distortion_corrected_input: true`, which also keeps every resting-state run (ABCD has
-four; SBCI concatenates them, as the historical database did). When a BOLD series has no
+`distortion_corrected_input: true`. Every resting-state run is used, on every route (ABCD
+has four; SBCI concatenates them, as the historical database did). When a BOLD series has no
 JSON sidecar, its TR is read from the NIfTI header, but only if the header declares its
 time unit.
 

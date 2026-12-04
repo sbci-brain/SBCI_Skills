@@ -289,8 +289,7 @@ single-shell fODF fit; otherwise use `profile.conf` (multi-shell multi-tissue
 fit). Single-shell data such as ADNI is unaffected by this choice.
 
 Use `distortion_corrected_input: true` only for data corrected before it reached
-this skill (it copies instead of running Synb0/topup/eddy, and keeps every
-resting-state run). Validation: each dataset's `<pipeline>/datasets/<name>/validation.md`
+this skill (it copies instead of running Synb0/topup/eddy). Validation: each dataset's `<pipeline>/datasets/<name>/validation.md`
 records the subject, date, image and numbers of its last end-to-end run. Against the lab's
 databases (2026-10), the historical profiles reproduce them (ABCD, 3 subjects: cortical SC
 r 0.976-0.978, FC r 0.91-0.99; HCP Aging, 1 subject: SC r 0.974, FC r 0.959); the
@@ -307,16 +306,16 @@ computer (Linux, or Windows through WSL). The scripts are not in this
 skill: they are the public `SBCI_Pipeline_Py3` repository, at the release this skill was
 tested with.
 
-**Pipeline release: SBCI_Pipeline_Py3 `20261123` (commit `85d1765`).**
+**Pipeline release: SBCI_Pipeline_Py3 `20261204` (commit `3cddec6`).**
 
 In the commands below `<pipeline>` is its folder on the machine that runs them, as an absolute
-path: `~/.cyberbench/SBCI_Pipeline_Py3-20261123`. If `ls <pipeline>/workflow/submit.sh` fails, set it up once on that
+path: `~/.cyberbench/SBCI_Pipeline_Py3-20261204`. If `ls <pipeline>/workflow/submit.sh` fails, set it up once on that
 machine (on Longleaf, from the login node):
 
 ```bash
-git clone https://github.com/sbci-brain/SBCI_Pipeline_Py3.git ~/.cyberbench/SBCI_Pipeline_Py3-20261123
-git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261123 checkout --detach 85d1765447c2a9f3200b0752142c8b4e47173d50
-git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261123 rev-parse HEAD    # must start with 85d1765
+git clone https://github.com/sbci-brain/SBCI_Pipeline_Py3.git ~/.cyberbench/SBCI_Pipeline_Py3-20261204
+git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261204 checkout --detach 3cddec600383024f982866d417dab6413921ae8b
+git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261204 rev-parse HEAD    # must start with 3cddec6
 ```
 
 Never pull, update or edit that folder; a newer pipeline release comes with a newer version
@@ -411,6 +410,11 @@ On any machine:
 1. Make sure the input folder holds exactly one subject (`anat/`, `dwi/`, `func/`, and
    `fmap/` for HCP Young Adult; copy `*_motion.tsv` too when present) and an empty output
    folder exists.
+   - Count the resting-state runs in `func/`. Every run is corrected and used, on every
+     route, and SBCI joins them into one FC. They must share one TR, and each needs its own
+     JSON. On the fieldmap route one `fmap/` pair corrects every run, so the folder holds only
+     the runs that pair was acquired for (HCP Young Adult: the two REST1 runs, not REST2).
+     Tell the user how many runs will be used.
 2. Write `sbci_local.json` in the input folder (start from
    `<pipeline>/datasets/sbci_local.example.json`):
 
@@ -428,8 +432,8 @@ On any machine:
    ADNI both are false. Leave out `parameters` unless the user asks for a change:
    the profile carries the dataset's recipe (the lab's ABCD database used 3 SET runs,
    HCP and ADNI 4), and a `parameters.n_runs` that disagrees with it stops the job.
-   `N_RUNS` / `n_runs` counts SET tractography repetitions, not fMRI runs: any number
-   of resting-state runs (one is fine) works with every profile.
+   `N_RUNS` / `n_runs` counts SET tractography repetitions, not fMRI runs. Every
+   resting-state run reaches FC (step 1).
 3. Preflight (seconds; on Longleaf, the login node, after `module load apptainer matlab`),
    with the same script:
 
@@ -471,6 +475,10 @@ On any machine:
      Python, which has what reads them; the machine's may not), read by variable name, never
      by position: `sc` and `fc` are 5,124 by 5,124, `sub_sub_sc` 19 by 19, `sub_surf_sc` 19
      by 5,124, all finite, none all zero.
+   - Count the run folders `fsfast/bold/0NN` in the subject's work tree
+     (`<OUTPUT_DIR>/files/preprocessing_work/<subject>/`) and compare with the rest runs in
+     `func/`. Report both numbers. Fewer folders than runs means FC was built from part of
+     the data: say so with the result.
    - Report what you checked and what you did not. For a shipped dataset,
      [references/running_one_subject_on_wanda.md](references/running_one_subject_on_wanda.md)
      section 6 compares the run with the dataset's validation record.

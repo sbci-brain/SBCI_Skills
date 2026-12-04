@@ -121,7 +121,9 @@ Notes that save time:
 - `mode` values: `inspect` (read-only), `preprocess` (run the next stage), `production`
   (full SBCI on prepared input), `quick_test` (tiny non-scientific run), `self_test` (no
   subject needed). The job script uses `preprocess` and calls the entry point once per stage.
-- A rerun on the same output folder skips stages whose outputs already exist and validate.
+- A rerun on the same output folder skips stages whose outputs already exist and validate,
+  whatever the settings now say: a setting a finished stage used needs a new output folder
+  (SKILL.md, ground rule 5).
 
 Start from `datasets/sbci_local.example.json` rather than retyping this.
 
@@ -190,7 +192,8 @@ job in the background and prints the process id and the log.
 
 The input folder holds one subject and `sbci_local.json` (`"mode": "preprocess"`,
 `"approved": true`); the output folder must exist. Rerunning on the same output folder
-resumes after the last completed stage. The script refuses input or output paths under a
+resumes after the last completed stage, with what the finished stages made under their
+settings. The script refuses input or output paths under a
 folder listed in `SBCI_READONLY_ROOTS` (a site sets it for shared, read-only data). Each stage's status and any blocking issue are printed to `slurm-<id>.out`.
 
 ---

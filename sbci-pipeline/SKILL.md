@@ -25,6 +25,16 @@ prerequisite.
 4. **Never use a shared, read-only data folder as a run folder.** Copy inputs to a folder
    of the user's own first. A site lists such folders in `SBCI_READONLY_ROOTS`, and the job
    script refuses an input or output folder under them.
+5. **Never change a correction setting in an output folder that has been used.**
+   `distortion_corrected_input`, `bold_topup_fieldmaps` and a profile with another
+   `INPUT_ROUTE` need a new output folder: the pipeline reuses the correction stages it
+   finished under the old setting and does not say so. Raw data first declared corrected
+   would then go on without Synb0, topup and eddy. Any other setting may be changed in
+   place only while the stage that reads it has not finished, as when a stage blocks and
+   names the setting. If unsure, use a new folder and tell the user why. A pipeline release
+   that checks this stops at start-up with a `stale_stage` issue naming the stage and the
+   setting: tell the user, and run the new settings in a new output folder. Never delete or
+   edit files under `files/preprocessing_work/state/` to get past it.
 
 ## Outside Wanda
 
@@ -280,6 +290,9 @@ whether its data are already corrected and how you know, and which profile you c
 The preflight blocks a profile that doesn't fit: its `INPUT_ROUTE` must match
 `distortion_corrected_input` and `bold_topup_fieldmaps`, and its `FMRI_TR` must match the
 subject's TR. Fix that by choosing the right profile or settings, not by editing the profile.
+In the pinned release the route is compared only while a correction stage is still to
+run, and `FMRI_TR` only while `fsfast` is: once those stages have finished in an output
+folder, a changed setting passes the preflight unnoticed (ground rule 5).
 
 For ABCD and HCP Aging / Development, ask one plain question: should the results be
 comparable with the lab's existing SBCI database for that dataset? If yes, use the
@@ -297,7 +310,9 @@ recommended multi-shell profiles are not compared with any database, so say that
 use them. When a stage blocks, its manifest issue names
 the setting that resolves it (`SHELL_POLICY`, `SH_ORDER` / `parameters.sh_order`,
 `FMRI_TR`): change that value in `sbci_local.json` or pick the matching profile,
-then rerun. Never edit stage scripts.
+then rerun. This holds for the stage that blocked and later ones only: a setting that an
+earlier, finished stage used needs a new output folder (ground rule 5). Never edit stage
+scripts.
 
 ## Where it runs
 
@@ -461,7 +476,8 @@ On any machine:
    id; check progress with `squeue -u $USER` (off Slurm, `ps -p <process id>`) and
    `<OUTPUT_DIR>/slurm-<id>.out`, which prints each stage's
    status and any issue. A stage that stops prints the issue that names its fix; a rerun on
-   the same output folder resumes after the last completed stage.
+   the same output folder resumes after the last completed stage, keeping what the finished
+   stages made under their settings (ground rule 5).
 5. Results: the pipeline's matrices in
    `<OUTPUT_DIR>/sbci_output/files/work/<subject>/dwi_pipeline/sbci_connectome/`
    (`smoothed_sc_avg_0.005_ico4.mat`, `sub_sc_avg_0.005_ico4.mat`, `fc_avg_ico4.mat`). The
@@ -479,6 +495,14 @@ On any machine:
      (`<OUTPUT_DIR>/files/preprocessing_work/<subject>/`) and compare with the rest runs in
      `func/`. Report both numbers. Fewer folders than runs means FC was built from part of
      the data: say so with the result.
+   - The correction stages ran as the settings say. In
+     `<OUTPUT_DIR>/files/preprocessing_work/state/dwi_correction.json` and
+     `fmri_correction.json`, `distortionCorrectedInput` must equal
+     `workflow.distortion_corrected_input` in `<OUTPUT_DIR>/config/sbci_local.json`
+     (for `fmri_correction`: false when `bold_topup_fieldmaps` is true). On the raw route
+     `commands` must not be empty. A difference means the connectomes were built from
+     input the settings do not describe: say so, and do not report success. None of the
+     checks above can see this; an uncorrected run passes all of them.
    - Report what you checked and what you did not. For a shipped dataset,
      [references/running_one_subject_on_wanda.md](references/running_one_subject_on_wanda.md)
      section 6 compares the run with the dataset's validation record.

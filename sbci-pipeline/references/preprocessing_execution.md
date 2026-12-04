@@ -30,8 +30,17 @@ force-unlock GUI action; stale locks require inspection of the owning process.
 
 Write `state/<stage>.json` atomically only after all commands exit successfully,
 the source fingerprint remains unchanged, and the stage-specific output
-validator passes. On resume, revalidate the outputs and fingerprint before
-skipping the stage. A zero exit code alone is never completion.
+validator passes. A zero exit code alone is never completion.
+
+On resume the planner treats a stage whose output files exist as finished and
+skips it; the marker's fingerprint is checked only for the stage about to run.
+That fingerprint holds the stage's command line, not the profile, which the lab
+scripts read through the environment. So in the pinned release a setting changed
+after its stage finished is not seen, and the corrected route's copies carry the
+correction's file names, so a route changed in place keeps the copies. Use a new
+output folder for changed settings (SKILL.md, ground rule 5). A release that
+records each stage's route and profile settings in its marker stops at start-up
+with a `stale_stage` issue instead.
 
 Raw DWI correction derives phase encoding and readout time from the subject's
 BIDS JSON, uses the image's Synb0-DISCO and the selected FreeSurfer license, then

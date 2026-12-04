@@ -32,10 +32,12 @@ prerequisite.
    setting may be changed in place only while the stage that reads it has not finished, as
    when a stage blocks and names the setting. If unsure, use a new folder and tell the user
    why. The pinned release stops at start-up with a `stale_stage` issue that names the stage
-   and the setting, with its old and new value: tell the user, and run the new settings in
-   a new output folder. In an output folder whose stages finished under an earlier release
-   it can compare only the correction settings, so the rule still matters there. Never
-   delete or edit files under `files/preprocessing_work/state/` to get past it.
+   and the setting, with its old and new value. Tell the user what it names, and let the
+   user choose: a new output folder for the new settings, or the old value back if that
+   was the right one. Never choose for them. In an output folder whose stages finished
+   under an earlier release it can compare only the correction settings, so the rule still
+   matters there. Never delete or edit files under `files/preprocessing_work/state/` to get
+   past it.
 
 ## Outside Wanda
 
@@ -323,7 +325,7 @@ computer (Linux, or Windows through WSL). The scripts are not in this
 skill: they are the public `SBCI_Pipeline_Py3` repository, at the release this skill was
 tested with.
 
-**Pipeline release: SBCI_Pipeline_Py3 `20261204b` (commit `be27011`).**
+**Pipeline release: SBCI_Pipeline_Py3 `20261204b` (commit `8a57ac6`).**
 
 In the commands below `<pipeline>` is its folder on the machine that runs them, as an absolute
 path: `~/.cyberbench/SBCI_Pipeline_Py3-20261204b`. If `ls <pipeline>/workflow/submit.sh` fails, set it up once on that
@@ -331,8 +333,8 @@ machine (on Longleaf, from the login node):
 
 ```bash
 git clone https://github.com/sbci-brain/SBCI_Pipeline_Py3.git ~/.cyberbench/SBCI_Pipeline_Py3-20261204b
-git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261204b checkout --detach be270115a5dc13abd0e95d0e7bbd2843aee38431
-git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261204b rev-parse HEAD    # must start with be27011
+git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261204b checkout --detach 8a57ac6760dbf4f77b06d7d6840b8013eab80021
+git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261204b rev-parse HEAD    # must start with 8a57ac6
 ```
 
 Never pull, update or edit that folder; a newer pipeline release comes with a newer version
@@ -511,7 +513,9 @@ On any machine:
 
 `workflow.stages` runs part of this workflow with the same script: `preprocess` stops before
 the SBCI stage, `tractography` runs tractography and SC, `fc` runs FC (default `all`).
-Earlier stages that are missing always run first.
+Earlier stages that are missing always run first. An `fc` run must keep the
+`parameters.rois` of the `tractography` run before it, or its FC would not match the SC;
+the pinned release stops with `stale_stage` if they differ.
 
 ## Accepted input levels
 

@@ -59,13 +59,13 @@ module load apptainer matlab
 ## 2. Get the pipeline and the image
 
 The skill holds instructions only; the scripts are the public `SBCI_Pipeline_Py3`
-repository at the release the skill names (`20261204`, commit `3cddec6`). Clone it on a
+repository at the release the skill names (`20261204b`, commit `be27011`). Clone it on a
 machine with internet access (on Longleaf, the login node):
 
 ```bash
-git clone https://github.com/sbci-brain/SBCI_Pipeline_Py3.git ~/.cyberbench/SBCI_Pipeline_Py3-20261204
-cd ~/.cyberbench/SBCI_Pipeline_Py3-20261204
-git checkout --detach 3cddec600383024f982866d417dab6413921ae8b
+git clone https://github.com/sbci-brain/SBCI_Pipeline_Py3.git ~/.cyberbench/SBCI_Pipeline_Py3-20261204b
+cd ~/.cyberbench/SBCI_Pipeline_Py3-20261204b
+git checkout --detach be270115a5dc13abd0e95d0e7bbd2843aee38431
 python3 -m unittest discover -s tests
 ```
 
@@ -121,9 +121,9 @@ Notes that save time:
 - `mode` values: `inspect` (read-only), `preprocess` (run the next stage), `production`
   (full SBCI on prepared input), `quick_test` (tiny non-scientific run), `self_test` (no
   subject needed). The job script uses `preprocess` and calls the entry point once per stage.
-- A rerun on the same output folder skips stages whose outputs already exist and validate,
-  whatever the settings now say: a setting a finished stage used needs a new output folder
-  (SKILL.md, ground rule 5).
+- A rerun on the same output folder skips stages whose outputs already exist and validate.
+  If a setting such a stage used has changed, it stops at start-up with `stale_stage`
+  instead: the new settings need a new output folder (SKILL.md, ground rule 5).
 
 Start from `datasets/sbci_local.example.json` rather than retyping this.
 
@@ -140,7 +140,7 @@ stages the planner judges complete plus the pre-flight result.
 **Equivalently, on the command line** (on Longleaf, the login node):
 
 ```bash
-bash -l ~/.cyberbench/SBCI_Pipeline_Py3-20261204/workflow/run_subject.sbatch --inspect /path/to/input /path/to/output
+bash -l ~/.cyberbench/SBCI_Pipeline_Py3-20261204b/workflow/run_subject.sbatch --inspect /path/to/input /path/to/output
 ```
 
 It runs inside the image and prints `readyToRun`, each stage's state and missing commands,
@@ -182,8 +182,8 @@ Submit the whole subject as one job. It runs every stage inside the image, one
 `run_pipeline.py` call per stage:
 
 ```bash
-bash ~/.cyberbench/SBCI_Pipeline_Py3-20261204/workflow/submit.sh --output=/path/to/output/slurm-%j.out \
-  ~/.cyberbench/SBCI_Pipeline_Py3-20261204/workflow/run_subject.sbatch /path/to/input /path/to/output
+bash ~/.cyberbench/SBCI_Pipeline_Py3-20261204b/workflow/submit.sh --output=/path/to/output/slurm-%j.out \
+  ~/.cyberbench/SBCI_Pipeline_Py3-20261204b/workflow/run_subject.sbatch /path/to/input /path/to/output
 ```
 
 Use `submit.sh`, not `sbatch` directly: Slurm runs a copy of the script from its spool

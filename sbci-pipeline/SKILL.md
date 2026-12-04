@@ -27,14 +27,15 @@ prerequisite.
    script refuses an input or output folder under them.
 5. **Never change a correction setting in an output folder that has been used.**
    `distortion_corrected_input`, `bold_topup_fieldmaps` and a profile with another
-   `INPUT_ROUTE` need a new output folder: the pipeline reuses the correction stages it
-   finished under the old setting and does not say so. Raw data first declared corrected
-   would then go on without Synb0, topup and eddy. Any other setting may be changed in
-   place only while the stage that reads it has not finished, as when a stage blocks and
-   names the setting. If unsure, use a new folder and tell the user why. A pipeline release
-   that checks this stops at start-up with a `stale_stage` issue naming the stage and the
-   setting: tell the user, and run the new settings in a new output folder. Never delete or
-   edit files under `files/preprocessing_work/state/` to get past it.
+   `INPUT_ROUTE` need a new output folder: a stage that has finished is never redone, so
+   raw data first declared corrected would go on without Synb0, topup and eddy. Any other
+   setting may be changed in place only while the stage that reads it has not finished, as
+   when a stage blocks and names the setting. If unsure, use a new folder and tell the user
+   why. The pinned release stops at start-up with a `stale_stage` issue that names the stage
+   and the setting, with its old and new value: tell the user, and run the new settings in
+   a new output folder. In an output folder whose stages finished under an earlier release
+   it can compare only the correction settings, so the rule still matters there. Never
+   delete or edit files under `files/preprocessing_work/state/` to get past it.
 
 ## Outside Wanda
 
@@ -290,9 +291,10 @@ whether its data are already corrected and how you know, and which profile you c
 The preflight blocks a profile that doesn't fit: its `INPUT_ROUTE` must match
 `distortion_corrected_input` and `bold_topup_fieldmaps`, and its `FMRI_TR` must match the
 subject's TR. Fix that by choosing the right profile or settings, not by editing the profile.
-In the pinned release the route is compared only while a correction stage is still to
-run, and `FMRI_TR` only while `fsfast` is: once those stages have finished in an output
-folder, a changed setting passes the preflight unnoticed (ground rule 5).
+The route is compared even after the correction stages have finished. A correction setting,
+or a profile setting a finished stage used (such as `FODF_BVALS`, `SH_ORDER` or `FMRI_TR`),
+that changed in the same output folder stops the run at start-up with `stale_stage`
+(ground rule 5).
 
 For ABCD and HCP Aging / Development, ask one plain question: should the results be
 comparable with the lab's existing SBCI database for that dataset? If yes, use the
@@ -321,16 +323,16 @@ computer (Linux, or Windows through WSL). The scripts are not in this
 skill: they are the public `SBCI_Pipeline_Py3` repository, at the release this skill was
 tested with.
 
-**Pipeline release: SBCI_Pipeline_Py3 `20261204` (commit `3cddec6`).**
+**Pipeline release: SBCI_Pipeline_Py3 `20261204b` (commit `be27011`).**
 
 In the commands below `<pipeline>` is its folder on the machine that runs them, as an absolute
-path: `~/.cyberbench/SBCI_Pipeline_Py3-20261204`. If `ls <pipeline>/workflow/submit.sh` fails, set it up once on that
+path: `~/.cyberbench/SBCI_Pipeline_Py3-20261204b`. If `ls <pipeline>/workflow/submit.sh` fails, set it up once on that
 machine (on Longleaf, from the login node):
 
 ```bash
-git clone https://github.com/sbci-brain/SBCI_Pipeline_Py3.git ~/.cyberbench/SBCI_Pipeline_Py3-20261204
-git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261204 checkout --detach 3cddec600383024f982866d417dab6413921ae8b
-git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261204 rev-parse HEAD    # must start with 3cddec6
+git clone https://github.com/sbci-brain/SBCI_Pipeline_Py3.git ~/.cyberbench/SBCI_Pipeline_Py3-20261204b
+git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261204b checkout --detach be270115a5dc13abd0e95d0e7bbd2843aee38431
+git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261204b rev-parse HEAD    # must start with be27011
 ```
 
 Never pull, update or edit that folder; a newer pipeline release comes with a newer version

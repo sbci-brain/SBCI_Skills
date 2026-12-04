@@ -33,14 +33,15 @@ the source fingerprint remains unchanged, and the stage-specific output
 validator passes. A zero exit code alone is never completion.
 
 On resume the planner treats a stage whose output files exist as finished and
-skips it; the marker's fingerprint is checked only for the stage about to run.
-That fingerprint holds the stage's command line, not the profile, which the lab
-scripts read through the environment. So in the pinned release a setting changed
-after its stage finished is not seen, and the corrected route's copies carry the
-correction's file names, so a route changed in place keeps the copies. Use a new
-output folder for changed settings (SKILL.md, ground rule 5). A release that
-records each stage's route and profile settings in its marker stops at start-up
-with a `stale_stage` issue instead.
+skips it, and the corrected route's copies carry the correction's file names. The
+marker's fingerprint is checked only for the stage about to run, and it holds the
+stage's command line, not the profile, which the lab scripts read through the
+environment. So each marker also records the stage's correction route
+(`distortionCorrectedInput`) and the profile settings and parameters it used
+(`settings`), and at start-up these are compared with the current settings for
+every finished stage: a difference stops the run with a `stale_stage` issue
+(SKILL.md, ground rule 5). Markers written before release 20261204b have no
+`settings`; for them only the route is compared.
 
 Raw DWI correction derives phase encoding and readout time from the subject's
 BIDS JSON, uses the image's Synb0-DISCO and the selected FreeSurfer license, then

@@ -59,13 +59,13 @@ module load apptainer matlab
 ## 2. Get the pipeline and the image
 
 The skill holds instructions only; the scripts are the public `SBCI_Pipeline_Py3`
-repository at the release the skill names (`20261204b`, commit `7aa8c5c`). Clone it on a
+repository at the release the skill names (`20261204b`, commit `c7df9c5`). Clone it on a
 machine with internet access (on Longleaf, the login node):
 
 ```bash
 git clone https://github.com/sbci-brain/SBCI_Pipeline_Py3.git ~/.cyberbench/SBCI_Pipeline_Py3-20261204b
 cd ~/.cyberbench/SBCI_Pipeline_Py3-20261204b
-git checkout --detach 7aa8c5cdff5a611d39db80207e22f25026f2da9c
+git checkout --detach c7df9c554f40616909df7e1c3361867212500440
 python3 -m unittest discover -s tests
 ```
 

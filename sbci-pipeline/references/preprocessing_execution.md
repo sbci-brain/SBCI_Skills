@@ -25,6 +25,11 @@ symlinks or hard links to patient inputs.
 
 An exclusive `.execution.lock` prevents concurrent stage writers. Do not add a
 force-unlock GUI action; stale locks require inspection of the owning process.
+A job that is cancelled or reaches its time limit removes its lock as it stops
+(SIGTERM); one killed outright cannot, and the next run stops with "Another
+preprocessing execution owns …", naming the lock's pid, host and Slurm job.
+Check that job with `squeue -j <job>`; only when it is gone, tell the user and
+delete the lock with their yes.
 
 ## Stage markers
 

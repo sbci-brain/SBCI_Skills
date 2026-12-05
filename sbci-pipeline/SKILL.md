@@ -334,7 +334,7 @@ computer (Linux, or Windows through WSL). The scripts are not in this
 skill: they are the public `SBCI_Pipeline_Py3` repository, at the release this skill was
 tested with.
 
-**Pipeline release: SBCI_Pipeline_Py3 `20261204b` (commit `7aa8c5c`).**
+**Pipeline release: SBCI_Pipeline_Py3 `20261204b` (commit `c7df9c5`).**
 
 In the commands below `<pipeline>` is its folder on the machine that runs them, as an absolute
 path: `~/.cyberbench/SBCI_Pipeline_Py3-20261204b`. If `ls <pipeline>/workflow/submit.sh` fails, set it up once on that
@@ -342,8 +342,8 @@ machine (on Longleaf, from the login node):
 
 ```bash
 git clone https://github.com/sbci-brain/SBCI_Pipeline_Py3.git ~/.cyberbench/SBCI_Pipeline_Py3-20261204b
-git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261204b checkout --detach 7aa8c5cdff5a611d39db80207e22f25026f2da9c
-git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261204b rev-parse HEAD    # must start with 7aa8c5c
+git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261204b checkout --detach c7df9c554f40616909df7e1c3361867212500440
+git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261204b rev-parse HEAD    # must start with c7df9c5
 ```
 
 Never pull, update or edit that folder; a newer pipeline release comes with a newer version

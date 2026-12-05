@@ -334,16 +334,16 @@ computer (Linux, or Windows through WSL). The scripts are not in this
 skill: they are the public `SBCI_Pipeline_Py3` repository, at the release this skill was
 tested with.
 
-**Pipeline release: SBCI_Pipeline_Py3 `20261204b` (commit `c7df9c5`).**
+**Pipeline release: SBCI_Pipeline_Py3 `20261205` (commit `d80b482`).**
 
 In the commands below `<pipeline>` is its folder on the machine that runs them, as an absolute
-path: `~/.cyberbench/SBCI_Pipeline_Py3-20261204b`. If `ls <pipeline>/workflow/submit.sh` fails, set it up once on that
+path: `~/.cyberbench/SBCI_Pipeline_Py3-20261205`. If `ls <pipeline>/workflow/submit.sh` fails, set it up once on that
 machine (on Longleaf, from the login node):
 
 ```bash
-git clone https://github.com/sbci-brain/SBCI_Pipeline_Py3.git ~/.cyberbench/SBCI_Pipeline_Py3-20261204b
-git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261204b checkout --detach c7df9c554f40616909df7e1c3361867212500440
-git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261204b rev-parse HEAD    # must start with c7df9c5
+git clone https://github.com/sbci-brain/SBCI_Pipeline_Py3.git ~/.cyberbench/SBCI_Pipeline_Py3-20261205
+git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261205 checkout --detach d80b482514457142b6807ff43bd9a2c8c62f3cdc
+git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261205 rev-parse HEAD    # must start with d80b482
 ```
 
 Never pull, update or edit that folder; a newer pipeline release comes with a newer version

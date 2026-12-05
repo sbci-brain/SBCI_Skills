@@ -59,13 +59,13 @@ module load apptainer matlab
 ## 2. Get the pipeline and the image
 
 The skill holds instructions only; the scripts are the public `SBCI_Pipeline_Py3`
-repository at the release the skill names (`20261204b`, commit `c7df9c5`). Clone it on a
+repository at the release the skill names (`20261205`, commit `d80b482`). Clone it on a
 machine with internet access (on Longleaf, the login node):
 
 ```bash
-git clone https://github.com/sbci-brain/SBCI_Pipeline_Py3.git ~/.cyberbench/SBCI_Pipeline_Py3-20261204b
-cd ~/.cyberbench/SBCI_Pipeline_Py3-20261204b
-git checkout --detach c7df9c554f40616909df7e1c3361867212500440
+git clone https://github.com/sbci-brain/SBCI_Pipeline_Py3.git ~/.cyberbench/SBCI_Pipeline_Py3-20261205
+cd ~/.cyberbench/SBCI_Pipeline_Py3-20261205
+git checkout --detach d80b482514457142b6807ff43bd9a2c8c62f3cdc
 python3 -m unittest discover -s tests
 ```
 
@@ -141,7 +141,7 @@ stages the planner judges complete plus the pre-flight result.
 **Equivalently, on the command line** (on Longleaf, the login node):
 
 ```bash
-bash -l ~/.cyberbench/SBCI_Pipeline_Py3-20261204b/workflow/run_subject.sbatch --inspect /path/to/input /path/to/output
+bash -l ~/.cyberbench/SBCI_Pipeline_Py3-20261205/workflow/run_subject.sbatch --inspect /path/to/input /path/to/output
 ```
 
 It runs inside the image and prints `readyToRun`, each stage's state and missing commands,
@@ -183,8 +183,8 @@ Submit the whole subject as one job. It runs every stage inside the image, one
 `run_pipeline.py` call per stage:
 
 ```bash
-bash ~/.cyberbench/SBCI_Pipeline_Py3-20261204b/workflow/submit.sh --output=/path/to/output/slurm-%j.out \
-  ~/.cyberbench/SBCI_Pipeline_Py3-20261204b/workflow/run_subject.sbatch /path/to/input /path/to/output
+bash ~/.cyberbench/SBCI_Pipeline_Py3-20261205/workflow/submit.sh --output=/path/to/output/slurm-%j.out \
+  ~/.cyberbench/SBCI_Pipeline_Py3-20261205/workflow/run_subject.sbatch /path/to/input /path/to/output
 ```
 
 Use `submit.sh`, not `sbatch` directly: Slurm runs a copy of the script from its spool

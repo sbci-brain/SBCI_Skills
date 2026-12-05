@@ -371,7 +371,7 @@ is pulled into Docker.
 
 | Machine | What it needs |
 |---|---|
-| Longleaf | `module load apptainer matlab` in the shell that runs the preflight and `submit.sh`; nothing to install |
+| Longleaf | `module load apptainer matlab/2018b` in the shell that runs the preflight and `submit.sh`; nothing to install. Keep the version: without it Longleaf loads its default MATLAB, R2026a in December 2026, which is untested |
 | Another Slurm cluster | Apptainer and MATLAB in the shell that runs the preflight and `submit.sh`, under that site's module names (`module avail`). Ask the user for the account and partition if the site requires them, and pass them to `submit.sh` before the job script (`--account=... --partition=...`): it hands every option to Slurm. The job asks for 16 CPUs, 64 GB and 48 h |
 | Linux server or desktop; Windows (WSL 2) | Apptainer or Docker (Apptainer is used where it is on PATH; `SBCI_CONTAINER=docker` chooses Docker), a Linux MATLAB on PATH for FSFast, and 16 cores and 64 GB |
 | macOS | no subject can finish: FSFast needs a Linux MATLAB inside the container. Run it on Longleaf or a Linux machine |
@@ -467,7 +467,7 @@ On any machine:
    HCP and ADNI 4), and a `parameters.n_runs` that disagrees with it stops the job.
    `N_RUNS` / `n_runs` counts SET tractography repetitions, not fMRI runs. Every
    resting-state run reaches FC (step 1).
-3. Preflight (seconds; on Longleaf, the login node, after `module load apptainer matlab`),
+3. Preflight (seconds; on Longleaf, the login node, after `module load apptainer matlab/2018b`),
    with the same script:
 
    ```bash
@@ -479,7 +479,10 @@ On any machine:
    means ready. Trust it over probing tool names yourself: the stages call scilpy 2.x and
    MRtrix 3 commands, not the Python 2-era names (`scil_compute_fodf`, ...).
    If it reports no image, fetch it as "Where it runs" says, then rerun the preflight. If it
-   lists `matlab` as missing for `fsfast`, MATLAB is not on PATH in that shell.
+   lists `matlab` as missing for `fsfast`, MATLAB is not on PATH in that shell. If the
+   MATLAB in its line `running in … with MATLAB from <folder>` is not R2018b (on Longleaf, a
+   folder ending `matlab/2018b`; elsewhere, `<folder>/VersionInfo.xml` names the release),
+   tell the user that this MATLAB release is untested.
 4. Submit, after you have stated the dataset, correction status and profile and the user
    agrees to start a long job:
 

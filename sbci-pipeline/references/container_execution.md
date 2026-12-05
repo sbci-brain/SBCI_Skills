@@ -56,7 +56,7 @@ the one this release was tested with.
 
 The job scripts use Apptainer where it is on `PATH` (clusters) and Docker otherwise.
 `SBCI_CONTAINER=apptainer` or `SBCI_CONTAINER=docker` chooses. On a cluster, load Apptainer
-in the shell that submits (`module load apptainer matlab` on Longleaf).
+in the shell that submits (`module load apptainer matlab/2018b` on Longleaf).
 
 Outside the image, a job script runs itself again inside it, with these folders at their own
 paths: the pipeline, the input folder and its subject, the output folder, every path

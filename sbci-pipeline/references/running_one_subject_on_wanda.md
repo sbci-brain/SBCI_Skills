@@ -51,7 +51,7 @@ the account and partition the site requires, before the job script's name.
 On Longleaf, before the preflight and before submitting:
 
 ```bash
-module load apptainer matlab
+module load apptainer matlab/2018b
 ```
 
 ---
@@ -243,7 +243,7 @@ the pipeline folder.
 | `no sbci-full image at …`, `Docker has no image …` | The image was not fetched on this machine | Run `get_image.sbatch` once (§2) |
 | `needs Apptainer or Docker on PATH` | No container runtime in this shell | `module load apptainer` on a cluster, or install one |
 | `cannot find the pipeline folder` | The job was started with `sbatch` directly | Start it with `workflow/submit.sh` |
-| The preflight lists `matlab` as missing for `fsfast` | MATLAB is not on `PATH` in the shell that ran it | `module load matlab`, or put a Linux MATLAB on `PATH` |
+| The preflight lists `matlab` as missing for `fsfast` | MATLAB is not on `PATH` in the shell that ran it | `module load matlab/2018b` on Longleaf, or put a Linux MATLAB on `PATH` |
 | `$'\r': command not found` | A shell script carries CRLF line endings | Clone on Linux; never edit these scripts on Windows without converting |
 | `fast_selxavg3b.glnxa64: error while loading shared libraries: libmwlaunchermain.so` | FreeSurfer's bundled MCR is incomplete and no MATLAB was found | Put a real `matlab` on `PATH` |
 | `t1_dwi_registration ended in state blocked: DWI has N non-zero shells … sets no SHELL_POLICY` | Multi-shell DWI and no declared shell policy | Deliberate stop — use a profile that sets `SHELL_POLICY` (see §8) |

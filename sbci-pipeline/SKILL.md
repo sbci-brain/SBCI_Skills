@@ -36,17 +36,18 @@ prerequisite.
    the `--inspect` preflight shows it too. Tell the user what it names, and let the user
    choose:
    - a new output folder for the new settings;
-   - `workflow.restart_from` set to the stage it names (or an earlier one): the run sets
-     that stage's results and every later stage's aside in `files/restart-<time>/`, the
-     SBCI results with them, and runs them again here. Run the preflight first and show
-     the user what it would set aside. If it refuses (`restart_from`), say what it names.
-     It acts only on such a stop, so it may stay in the settings;
+   - `workflow.restart_from` set to the stage it suggests (the earliest stale one, or an
+     earlier one): the run sets that stage's results and every later stage's aside in
+     `files/restart-<time>/`, the SBCI results with them, and runs them again here. Run
+     the preflight first and show the user what it would set aside. If it refuses
+     (`restart_from`), say what it names. It acts only on such a stop, so it may stay in
+     the settings;
    - or the old value back, if that was the right one.
 
    A `stale_stage` on `prepare_data` that names the DWI's storage order instead of a
    setting means that stage ran under a release before 20261204 and its gradient table is
    wrong for the image: no value brings it back, so offer only a new output folder or
-   `restart_from` set to the stage the message names.
+   `restart_from` set to the stage the message suggests (the first stage that ran there).
 
    Never choose for them, and never set `restart_from` without their yes. In an output
    folder whose stages finished under an earlier release it can compare only the
@@ -339,16 +340,16 @@ computer (Linux, or Windows through WSL). The scripts are not in this
 skill: they are the public `SBCI_Pipeline_Py3` repository, at the release this skill was
 tested with.
 
-**Pipeline release: SBCI_Pipeline_Py3 `20261205b` (commit `66986a6`).**
+**Pipeline release: SBCI_Pipeline_Py3 `20261205c` (commit `218ea48`).**
 
 In the commands below `<pipeline>` is its folder on the machine that runs them, as an absolute
-path: `~/.cyberbench/SBCI_Pipeline_Py3-20261205b`. If `ls <pipeline>/workflow/submit.sh` fails, set it up once on that
+path: `~/.cyberbench/SBCI_Pipeline_Py3-20261205c`. If `ls <pipeline>/workflow/submit.sh` fails, set it up once on that
 machine (on Longleaf, from the login node):
 
 ```bash
-git clone https://github.com/sbci-brain/SBCI_Pipeline_Py3.git ~/.cyberbench/SBCI_Pipeline_Py3-20261205b
-git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261205b checkout --detach 66986a60dc0a7e44b1c329878a69e4eda43e8b59
-git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261205b rev-parse HEAD    # must start with 66986a6
+git clone https://github.com/sbci-brain/SBCI_Pipeline_Py3.git ~/.cyberbench/SBCI_Pipeline_Py3-20261205c
+git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261205c checkout --detach 218ea483b336da979e7cbf6b81fe0ca653288004
+git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261205c rev-parse HEAD    # must start with 218ea48
 ```
 
 Never pull, update or edit that folder; a newer pipeline release comes with a newer version

@@ -33,10 +33,10 @@ On the machine that runs the job (these instructions use UNC Longleaf as the exa
 
 - **Apptainer** (clusters, Linux, WSL) or **Docker**. Every tool runs inside the `sbci-full`
   image: FreeSurfer, FSL, ANTs, MRtrix3, scilpy and Synb0-DISCO are not needed on the machine.
-- **MATLAB**, a Linux install on `PATH` (R2018b validated). FSFast's `selxavg3-sess` needs
-  it, and the job binds it into the image. FreeSurfer 6's bundled `MCRv80` does not replace
-  it. Without MATLAB no subject finishes, SC included: it is the single most common blocker.
-  Its licence must work inside the container: a network licence named in `MLM_LICENSE_FILE`
+- **MATLAB**, only for the two historical profiles (`FSFAST_ENGINE=matlab`): a Linux install
+  on `PATH` (R2018b validated), which the job binds into the image. Every other profile fits
+  FSFast with the image's Octave and needs no MATLAB. With a historical profile and no MATLAB
+  no subject finishes, SC included. Its licence must work inside the container: a network licence named in `MLM_LICENSE_FILE`
   or `LM_LICENSE_FILE`, or a licence file inside the MATLAB install folder. Other releases
   and licence types are untested (the skill's "MATLAB" section).
 - **A FreeSurfer `license.txt`** of your own.
@@ -45,13 +45,15 @@ On the machine that runs the job (these instructions use UNC Longleaf as the exa
 - **Paths without spaces**, and under WSL, folders in the Linux filesystem rather than on a
   Windows drive under `/mnt/`.
 
-On another Slurm cluster, load that site's Apptainer and MATLAB modules, and give `submit.sh`
+On another Slurm cluster, load that site's Apptainer module (and MATLAB's, for a historical
+profile), and give `submit.sh`
 the account and partition the site requires, before the job script's name.
 
 On Longleaf, before the preflight and before submitting:
 
 ```bash
-module load apptainer matlab/2018b
+module load apptainer
+# with a historical profile instead: module load apptainer matlab/2018b
 ```
 
 ---
@@ -152,7 +154,8 @@ and any blocker; it exits 0 when ready. The full report is
   array names it.
 - `workflow.plan.stages` — each stage's state.
 
-A blocked pre-flight almost always means a missing command (usually `matlab`), a missing
+A blocked pre-flight almost always means a missing command (with a historical profile,
+usually `matlab`), a missing
 file in the subject folder, or a profile that does not fit the data, and the issue text
 names it exactly. Fix that before submitting anything.
 
@@ -173,7 +176,7 @@ The pipeline has seven preprocessing stages, then SBCI:
 | `t1_dwi_registration` | T1↔DWI registration, DTI metrics |
 | `freesurfer` | `recon-all` |
 | `fodf_tissue` | Tissue maps + fODF |
-| `fsfast` | FSFast cleaning, surface/MNI projection (MATLAB) |
+| `fsfast` | FSFast cleaning, surface/MNI projection (Octave; MATLAB for the historical profiles) |
 | `sbci` | SET tractography ×4, surfaces, SC, FC |
 
 FreeSurfer and the SBCI stage take most of the time. The whole subject took 6.6-8.8 h on 16
@@ -243,9 +246,10 @@ the pipeline folder.
 | `no sbci-full image at …`, `Docker has no image …` | The image was not fetched on this machine | Run `get_image.sbatch` once (§2) |
 | `needs Apptainer or Docker on PATH` | No container runtime in this shell | `module load apptainer` on a cluster, or install one |
 | `cannot find the pipeline folder` | The job was started with `sbatch` directly | Start it with `workflow/submit.sh` |
-| The preflight lists `matlab` as missing for `fsfast` | MATLAB is not on `PATH` in the shell that ran it | `module load matlab/2018b` on Longleaf, or put a Linux MATLAB on `PATH` |
+| The preflight lists `matlab` as missing for `fsfast` | A historical profile, and MATLAB is not on `PATH` in the shell that ran it | `module load matlab/2018b` on Longleaf, or put a Linux MATLAB on `PATH` |
+| `WARNING: the MATLAB at … is not R2018b` | A historical profile, and another MATLAB release on `PATH` (an unversioned `module load matlab`) | `module load matlab/2018b`; otherwise tell the user the release is untested |
+| The preflight lists `octave-cli` as missing for `fsfast` | The image is older than the pipeline release | Fetch the image again (§2) |
 | `$'\r': command not found` | A shell script carries CRLF line endings | Clone on Linux; never edit these scripts on Windows without converting |
-| `fast_selxavg3b.glnxa64: error while loading shared libraries: libmwlaunchermain.so` | FreeSurfer's bundled MCR is incomplete and no MATLAB was found | Put a real `matlab` on `PATH` |
 | `t1_dwi_registration ended in state blocked: DWI has N non-zero shells … sets no SHELL_POLICY` | Multi-shell DWI and no declared shell policy | Deliberate stop — use a profile that sets `SHELL_POLICY` (see §8) |
 | `fodf_tissue ended in state blocked: SH order L needs at least … unique gradient directions` | `SH_ORDER` too high for the acquisition | Lower `SH_ORDER` (or `parameters.sh_order`) to the order the message names |
 | `fsfast ended in state blocked: … RepetitionTime is X s, but … declares FMRI_TR=…` | The profile's fMRI timing is for another protocol | Use the profile for this acquisition (see §8) |

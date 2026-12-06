@@ -135,9 +135,9 @@ Every tool the pipeline runs is in the `sbci-full` container image; nothing is
 installed on the machine. Read
 [references/container_execution.md](references/container_execution.md) before
 fetching or running it. The image holds FSL, ANTs, MRtrix3, FreeSurfer,
-Synb0-DISCO and the two Python environments, and no pipeline code: the job
-scripts bind the pipeline's folder into the container. MATLAB (for FSFast) and
-the FreeSurfer licence come from the machine. Starting the container never
+Synb0-DISCO, Octave and the two Python environments, and no pipeline code: the job
+scripts bind the pipeline's folder into the container. The FreeSurfer licence comes
+from the machine, and MATLAB too for the two historical profiles only (see "MATLAB"). Starting the container never
 counts as approval for a scientific run.
 The pipeline ships `c3_main` as exactly three upload-safe chunks listed
 in `<pipeline>/data/c3_main.parts.json`. `<pipeline>/workflow/c3_asset.py` must verify every chunk
@@ -372,10 +372,10 @@ is pulled into Docker.
 
 | Machine | What it needs |
 |---|---|
-| Longleaf | `module load apptainer matlab/2018b` in the shell that runs the preflight and `submit.sh`; nothing to install. Keep the version: without it Longleaf loads its default MATLAB, R2026a in December 2026, which is untested |
-| Another Slurm cluster | Apptainer and MATLAB in the shell that runs the preflight and `submit.sh`, under that site's module names (`module avail`). Ask the user for the account and partition if the site requires them, and pass them to `submit.sh` before the job script (`--account=... --partition=...`): it hands every option to Slurm. The job asks for 16 CPUs, 64 GB and 48 h |
-| Linux server or desktop; Windows (WSL 2) | Apptainer or Docker (Apptainer is used where it is on PATH; `SBCI_CONTAINER=docker` chooses Docker), a Linux MATLAB on PATH for FSFast, and 16 cores and 64 GB |
-| macOS | no subject can finish: FSFast needs a Linux MATLAB inside the container. Run it on Longleaf or a Linux machine |
+| Longleaf | `module load apptainer` in the shell that runs the preflight and `submit.sh`; nothing to install. With a historical profile, `module load apptainer matlab/2018b`. Keep the version: without it Longleaf loads its default MATLAB, R2026a in December 2026, which is untested (the job log warns) |
+| Another Slurm cluster | Apptainer (and, for a historical profile, MATLAB) in the shell that runs the preflight and `submit.sh`, under that site's module names (`module avail`). Ask the user for the account and partition if the site requires them, and pass them to `submit.sh` before the job script (`--account=... --partition=...`): it hands every option to Slurm. The job asks for 16 CPUs, 64 GB and 48 h |
+| Linux server or desktop; Windows (WSL 2) | Apptainer or Docker (Apptainer is used where it is on PATH; `SBCI_CONTAINER=docker` chooses Docker), a Linux MATLAB on PATH only for a historical profile, and 16 cores and 64 GB |
+| macOS | untested: the image is x86-64 (emulated, slowly, on Apple silicon), and a historical profile needs a Linux MATLAB that a Mac cannot provide. Run it on Longleaf or a Linux machine |
 
 A whole subject has been run with Apptainer under Slurm only. With Docker, fetching the
 image, the self-test and the preflight have been run, and no whole subject: say so before a
@@ -388,7 +388,12 @@ answers inside WSL).
 
 ### MATLAB
 
-MATLAB is the one program taken from the machine, and the usual reason no subject finishes.
+FSFast fits with the image's Octave, through FSFast's own switch, for every profile but the
+two historical ones (`datasets/abcd/profile.historical.conf`,
+`datasets/hcp-lifespan/profile.historical.conf`): they set `FSFAST_ENGINE=matlab`, as the lab's
+databases were made, and take MATLAB from the machine. Octave's FC differs from MATLAB's by a
+few 1e-9. For those two profiles MATLAB is the one program taken from the machine, and the
+usual reason a subject does not finish:
 
 - It must be a Linux MATLAB whose `matlab` is on PATH in the shell that starts the job. Its
   install folder is bound into the container at the same path. A MATLAB installed in Windows
@@ -399,6 +404,7 @@ MATLAB is the one program taken from the machine, and the usual reason no subjec
   machine are not bound. Under Docker the job runs as the user's numeric id with `/tmp` as
   home, so an activation kept in the user's home folder is not seen.
 - Validated: R2018b on Longleaf. Other releases and other licence types are untested; say so.
+  The job log warns (`WARNING: the MATLAB at … is not R2018b`) when the one found is another.
 - Before a long job, check that MATLAB starts at all in that shell (`matlab -batch "disp(version)"`;
   before R2019a, `matlab -nodisplay -r "disp(version); exit"`). This does not prove it starts
   inside the container. The preflight only looks for the command, so a licence that fails in
@@ -432,8 +438,8 @@ minimum.
 
 On any machine:
 - The preflight says which of these is missing; tell the user in plain words. FSFast is a
-  preprocessing stage every route runs, so without MATLAB no subject runs, SC included:
-  suggest Longleaf.
+  preprocessing stage every route runs, so with a historical profile and no MATLAB no subject
+  runs, SC included: suggest Longleaf.
 - The FreeSurfer licence is the user's own `license.txt` (free from
   https://surfer.nmr.mgh.harvard.edu/registration.html); the image has none.
 - Off Slurm, check a job with `ps -p <process id>` and the end of its log: the last line is
@@ -468,7 +474,8 @@ On any machine:
    HCP and ADNI 4), and a `parameters.n_runs` that disagrees with it stops the job.
    `N_RUNS` / `n_runs` counts SET tractography repetitions, not fMRI runs. Every
    resting-state run reaches FC (step 1).
-3. Preflight (seconds; on Longleaf, the login node, after `module load apptainer matlab/2018b`),
+3. Preflight (seconds; on Longleaf, the login node, after `module load apptainer`, or
+   `module load apptainer matlab/2018b` with a historical profile),
    with the same script:
 
    ```bash
@@ -480,8 +487,9 @@ On any machine:
    means ready. Trust it over probing tool names yourself: the stages call scilpy 2.x and
    MRtrix 3 commands, not the Python 2-era names (`scil_compute_fodf`, ...).
    If it reports no image, fetch it as "Where it runs" says, then rerun the preflight. If it
-   lists `matlab` as missing for `fsfast`, MATLAB is not on PATH in that shell. If the
-   MATLAB in its line `running in … with MATLAB from <folder>` is not R2018b (on Longleaf, a
+   lists `matlab` as missing for `fsfast` (a historical profile), MATLAB is not on PATH in
+   that shell. If it lists `octave-cli`, the image is older than the pipeline: fetch it again.
+   If it warns that the MATLAB is not R2018b, or the MATLAB in its line `running in … with MATLAB from <folder>` is not R2018b (on Longleaf, a
    folder ending `matlab/2018b`; elsewhere, `<folder>/VersionInfo.xml` names the release),
    tell the user that this MATLAB release is untested.
 4. Submit, after you have stated the dataset, correction status and profile and the user

@@ -22,9 +22,10 @@ PSC output is not an input to SBCI.
 ## Runtime boundary
 
 Every tool runs inside the `sbci-full` image: FSL, MRtrix3, ANTs, FreeSurfer/FSFast,
-Synb0-DISCO and the two Python environments with scilpy 2.3. Nothing is installed on the
-machine, and the stages see only the image's commands. Two things come from the machine:
-a Linux MATLAB for FSFast, and the user's own FreeSurfer license. Do not bundle or
+Synb0-DISCO, Octave and the two Python environments with scilpy 2.3. Nothing is installed on
+the machine, and the stages see only the image's commands. The user's own FreeSurfer license
+comes from the machine (and, for the historical ABCD and HCP profiles only, a Linux MATLAB
+for FSFast). Do not bundle or
 fabricate a license, and do not create shell aliases that hide changed CLI arguments.
 
 The native `prepare_data` adapter uses scilpy's Python 3 commands, including

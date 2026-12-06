@@ -30,7 +30,7 @@ Ask only questions that cannot be answered safely from inventory.
 | What data are available? | Raw BIDS with T1w, DWI, and resting BOLD | Run the approval-gated staged workflow (correction, preprocessing, SBCI) with the dataset's profile. |
 | What data are available? | Prepared Python-3 SBCI subject tree | Validate required products, then run SBCI directly. Do not rerun completed preprocessing. |
 | What data are available? | Completed SBCI matrices | Inspect, validate, or visualize only. Never preprocess or overwrite them. |
-| Where should it run? | Local (Linux, or Windows through WSL) | Runs in the `sbci-full` image with Apptainer or Docker, in the background. No SSH or Slurm is required; a Linux MATLAB is. |
+| Where should it run? | Local (Linux, or Windows through WSL) | Runs in the `sbci-full` image with Apptainer or Docker, in the background. No SSH or Slurm is required; a Linux MATLAB only for the historical profiles. |
 | Where should it run? | Longleaf HPC | Perform read-only preflight first. Submit only after separate explicit approval. |
 | Where should it run? | Cloud | Report unavailable unless CyberNeuro exposes a configured cloud dispatcher. Never simulate submission. |
 
@@ -74,7 +74,7 @@ Display a concise readiness card containing:
 8. Whether the action is inspection, quick plumbing test, or scientific run.
 
 On every machine, report the container runtime (Apptainer or Docker), the image, and
-whether MATLAB was found. For Longleaf, also show the input, output and log directories;
+whether MATLAB was found (needed only for a historical profile). For Longleaf, also show the input, output and log directories;
 the FreeSurfer license; the folders bound into the container; partition, time, memory
 and CPUs. Treat every site convention (a shared licence file, template folder or bind
 mount) as a preflight candidate to verify, not a hardcoded guarantee.

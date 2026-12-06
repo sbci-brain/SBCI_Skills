@@ -7,7 +7,7 @@ installed on the machine that runs the job. Its recipe and its description are i
 ## Scope
 
 The image holds every tool a subject needs, from raw BIDS to connectivity: FreeSurfer 6.0.0,
-FSL 6.0.7.18, ANTs 2.6.0, MRtrix3 3.0.8, Synb0-DISCO v3.1, the preprocessing Python
+FSL 6.0.7.18, ANTs 2.6.0, MRtrix3 3.0.8, Synb0-DISCO v3.1, Octave 7.3.0 (for FSFast's fit), the preprocessing Python
 environment and the SBCI-stage Python (both with scilpy 2.3.0), and the MNI template used
 for brain extraction. It contains no patient data and needs no network at run time.
 
@@ -15,8 +15,9 @@ It does not hold:
 
 - **the pipeline's code.** The job scripts bind the pipeline's folder (`<pipeline>`) into the
   container and name it in `SBCI_PIPELINE`, so one set of scripts runs: the clone's.
-- **MATLAB.** FSFast needs it; the job binds this machine's Linux MATLAB (`matlab` on `PATH`)
-  into the container.
+- **MATLAB.** FSFast fits with the image's Octave. Only a profile with `FSFAST_ENGINE=matlab`
+  (the two historical ones) needs MATLAB: the job binds this machine's Linux MATLAB (`matlab`
+  on `PATH`) into the container.
 - **a FreeSurfer licence.** The user's own file is named in `sbci_local.json` and bound in.
 
 The pipeline ships the native x86-64 `c3_main` kernel as three `c3_main.part-*` files in
@@ -56,11 +57,13 @@ the one this release was tested with.
 
 The job scripts use Apptainer where it is on `PATH` (clusters) and Docker otherwise.
 `SBCI_CONTAINER=apptainer` or `SBCI_CONTAINER=docker` chooses. On a cluster, load Apptainer
-in the shell that submits (`module load apptainer matlab/2018b` on Longleaf).
+in the shell that submits (`module load apptainer` on Longleaf; with a historical profile
+`module load apptainer matlab/2018b`).
 
 Outside the image, a job script runs itself again inside it, with these folders at their own
 paths: the pipeline, the input folder and its subject, the output folder, every path
-`sbci_local.json` names (the licence, a profile outside the pipeline), and MATLAB. Nothing
+`sbci_local.json` names (the licence, a profile outside the pipeline), and MATLAB when one
+is on `PATH`. Nothing
 else of the machine is visible to the stages. With Docker the job runs as the user who
 started it, so the outputs are that user's.
 

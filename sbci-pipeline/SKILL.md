@@ -340,16 +340,18 @@ computer (Linux, or Windows through WSL). The scripts are not in this
 skill: they are the public `SBCI_Pipeline_Py3` repository, at the release this skill was
 tested with.
 
-**Pipeline release: SBCI_Pipeline_Py3 `20261205c` (commit `218ea48`).**
+**Pipeline release: SBCI_Pipeline_Py3 `MATLAB-INDEPENDENT` (commit `996a4d8`).** It is on the
+repository's `octave-release` branch, in which FSFast runs with the image's Octave; the branch
+`main` holds the release that takes MATLAB from the machine.
 
 In the commands below `<pipeline>` is its folder on the machine that runs them, as an absolute
-path: `~/.cyberbench/SBCI_Pipeline_Py3-20261205c`. If `ls <pipeline>/workflow/submit.sh` fails, set it up once on that
+path: `~/.cyberbench/SBCI_Pipeline_Py3-MATLAB-INDEPENDENT`. If `ls <pipeline>/workflow/submit.sh` fails, set it up once on that
 machine (on Longleaf, from the login node):
 
 ```bash
-git clone https://github.com/sbci-brain/SBCI_Pipeline_Py3.git ~/.cyberbench/SBCI_Pipeline_Py3-20261205c
-git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261205c checkout --detach 218ea483b336da979e7cbf6b81fe0ca653288004
-git -C ~/.cyberbench/SBCI_Pipeline_Py3-20261205c rev-parse HEAD    # must start with 218ea48
+git clone -b octave-release https://github.com/sbci-brain/SBCI_Pipeline_Py3.git ~/.cyberbench/SBCI_Pipeline_Py3-MATLAB-INDEPENDENT
+git -C ~/.cyberbench/SBCI_Pipeline_Py3-MATLAB-INDEPENDENT checkout --detach 996a4d86f15164d9f3c47b20582c862166c06bb9
+git -C ~/.cyberbench/SBCI_Pipeline_Py3-MATLAB-INDEPENDENT rev-parse HEAD    # must start with 996a4d8
 ```
 
 Never pull, update or edit that folder; a newer pipeline release comes with a newer version
@@ -357,7 +359,7 @@ of this skill. Start every job with `bash <pipeline>/workflow/submit.sh`: with S
 `sbatch`; without, it runs the job in the background on that machine and prints the process
 id and the log path.
 
-Every stage runs inside the `sbci-full` image (`sdszhauk/sbci-image:20261123`, pinned by
+Every stage runs inside the `sbci-full` image (`sdszhauk/sbci-image:20261205`, pinned by
 digest in `<pipeline>/workflow/image_pin.sh`). If the preflight says there is no image,
 ask the user once whether to fetch it (about 11 GB to download; with Apptainer, 2-3 hours
 packing it and room for about 35 GB while it builds), then:

@@ -30,7 +30,7 @@ reconstructs the executable atomically under the run's output at
 ## The pinned image
 
 `<pipeline>/workflow/image_pin.sh` names the image by repository, tag and digest
-(`sdszhauk/sbci-image:20261123` for this release). Every clone of a release therefore runs on
+(`sdszhauk/sbci-image:20261205` for this release). Every clone of a release therefore runs on
 the same image. Do not identify the image only by its tag, and do not substitute another
 image unless the user asks; `SBCI_FULL_IMAGE` (Apptainer) and `SBCI_DOCKER_IMAGE` (Docker)
 exist for that case and the run records which image it used in

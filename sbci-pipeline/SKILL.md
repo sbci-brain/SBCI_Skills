@@ -340,7 +340,7 @@ computer (Linux, or Windows through WSL). The scripts are not in this
 skill: they are the public `SBCI_Pipeline_Py3` repository, at the release this skill was
 tested with.
 
-**Pipeline release: SBCI_Pipeline_Py3 `MATLAB-INDEPENDENT` (commit `996a4d8`).** It is on the
+**Pipeline release: SBCI_Pipeline_Py3 `MATLAB-INDEPENDENT` (commit `df9fb7c`).** It is on the
 repository's `octave-release` branch, in which FSFast runs with the image's Octave; the branch
 `main` holds the release that takes MATLAB from the machine.
 
@@ -350,8 +350,8 @@ machine (on Longleaf, from the login node):
 
 ```bash
 git clone -b octave-release https://github.com/sbci-brain/SBCI_Pipeline_Py3.git ~/.cyberbench/SBCI_Pipeline_Py3-MATLAB-INDEPENDENT
-git -C ~/.cyberbench/SBCI_Pipeline_Py3-MATLAB-INDEPENDENT checkout --detach 996a4d86f15164d9f3c47b20582c862166c06bb9
-git -C ~/.cyberbench/SBCI_Pipeline_Py3-MATLAB-INDEPENDENT rev-parse HEAD    # must start with 996a4d8
+git -C ~/.cyberbench/SBCI_Pipeline_Py3-MATLAB-INDEPENDENT checkout --detach df9fb7c3c47ee432fa228fed5d6612a365502f2e
+git -C ~/.cyberbench/SBCI_Pipeline_Py3-MATLAB-INDEPENDENT rev-parse HEAD    # must start with df9fb7c
 ```
 
 Never pull, update or edit that folder; a newer pipeline release comes with a newer version
